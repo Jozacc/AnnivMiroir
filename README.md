@@ -1,6 +1,6 @@
 # AnnivMiroir
 
-Un carnet d’anniversaires en français, installable sur smartphone depuis le navigateur. Un module MagicMirror² affiche les anniversaires du jour et l’âge correspondant.
+Un carnet d’anniversaires en français, installable sur smartphone depuis le navigateur. Un module MagicMirror² affiche les anniversaires d’aujourd’hui, de demain et du mois, avec les âges correspondants.
 
 ## Fonctionnalités
 
@@ -60,11 +60,11 @@ Ajoute ce module à `~/MagicMirror/config/config.js` puis redémarre MagicMirror
 {
   module: "MMM-DailyBirthdays",
   position: "bottom_right",
-  config: { title: "Anniversaires du jour" }
+  config: { title: "Anniversaires" }
 }
 ```
 
-Le module lit `~/.local/share/mirror-birthdays/birthdays.json` et ne s’affiche que les jours concernés. Le service utilisateur démarre à la connexion de l’utilisateur. Pour un démarrage sans ouverture de session, configure le maintien du gestionnaire systemd utilisateur sur le Pi.
+Le module lit `~/.local/share/mirror-birthdays/birthdays.json` toutes les 30 secondes. Les anniversaires déjà passés dans le mois apparaissent en grisé. Les personnes affichées pour aujourd’hui ou demain ne sont pas répétées dans la liste du mois. Le service utilisateur démarre à la connexion de l’utilisateur. Pour un démarrage sans ouverture de session, configure le maintien du gestionnaire systemd utilisateur sur le Pi.
 
 ## Confidentialité
 

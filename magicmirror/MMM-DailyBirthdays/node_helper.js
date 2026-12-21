@@ -13,12 +13,11 @@ module.exports = NodeHelper.create({
   },
   publish(force = false) {
     try {
-      const list = birthdays.readPeople().map(p => birthdays.birthdayToday(p)).filter(Boolean)
-        .sort((a,b) => a.name.localeCompare(b.name, "fr"));
-      const signature = JSON.stringify(list);
+      const sections = birthdays.birthdaySections(birthdays.readPeople());
+      const signature = JSON.stringify(sections);
       if (force || signature !== this.last) {
         this.last = signature;
-        this.sendSocketNotification("BIRTHDAYS_TODAY", list);
+        this.sendSocketNotification("BIRTHDAYS_SECTIONS", sections);
       }
     } catch (e) { console.error("DailyBirthdays: lecture impossible", e.message); }
   },

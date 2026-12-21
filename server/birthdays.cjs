@@ -35,6 +35,29 @@ function birthdayToday(person, now = new Date()) {
   return b.month === t.month && day === t.day && b.year <= t.year
     ? { name: person.name, age: t.year - b.year } : null;
 }
+function birthdaySections(people, now = new Date()) {
+  const t = today(now);
+  const current = Date.UTC(t.year, t.month - 1, t.day);
+  const next = new Date(current + 86400000);
+  const sections = { today: [], tomorrow: [], month: [] };
+  for (const person of people) {
+    const b = parseDate(person.date);
+    if (!b || b.year > t.year) continue;
+    const occurrence = year => Date.UTC(year, b.month - 1,
+      b.month === 2 && b.day === 29 && !leap(year) ? 28 : b.day);
+    const thisYear = occurrence(t.year), nextYear = occurrence(next.getUTCFullYear());
+    const item = (at, year) => ({
+      name: person.name, age: year - b.year,
+      date: new Date(at).toISOString().slice(0, 10), past: at < current
+    });
+    if (thisYear === current) sections.today.push(item(thisYear, t.year));
+    else if (nextYear === next.getTime()) sections.tomorrow.push(item(nextYear, next.getUTCFullYear()));
+    else if (b.month === t.month) sections.month.push(item(thisYear, t.year));
+  }
+  for (const list of Object.values(sections))
+    list.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, "fr"));
+  return sections;
+}
 function readPeople() {
   try {
     const list = JSON.parse(fs.readFileSync(dataFile, "utf8"));
@@ -50,4 +73,4 @@ function writePeople(list) {
   fs.renameSync(tmp, dataFile);
   fs.chmodSync(dataFile, 0o600);
 }
-module.exports = { dataDir, dataFile, today, leap, parseDate, validatePerson, birthdayToday, readPeople, writePeople };
+module.exports = { dataDir, dataFile, today, leap, parseDate, validatePerson, birthdayToday, birthdaySections, readPeople, writePeople };
