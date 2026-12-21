@@ -1,0 +1,11 @@
+{
+  "name": "anniv-miroir",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Carnet d’anniversaires installable et module MagicMirror²",
+  "scripts": {
+    "test": "node --test",
+    "start": "node scripts/serve.cjs"
+  },
+  "engines": { "node": ">=20" }
+}

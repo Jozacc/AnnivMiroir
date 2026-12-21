@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#183c37">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>AnnivMiroir</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./runtime.js" defer></script>
+  <script src="./core.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1 12-12-5-5L4 14z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="4" rx="1"/><path d="M5 13v8h14v-8M12 9v12m0-12C5 9 5 3 8 3c3 0 4 6 4 6zm0 0c7 0 7-6 4-6-3 0-4 6-4 6z"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="AnnivMiroir, accueil">
+        <img src="./icon.svg" alt="" width="42" height="42">
+        <span>Anniv<span class="brand-accent">Miroir</span></span>
+      </a>
+      <div class="header-actions">
+        <span id="mode" class="mode"></span>
+        <button id="settings" class="icon-button" aria-label="Paramètres et sauvegardes" title="Paramètres et sauvegardes"><svg><use href="#i-settings"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="login" class="panel login-panel" hidden>
+      <h1>Connexion au miroir</h1>
+      <p>Connecte-toi pour retrouver la liste du Raspberry Pi.</p>
+      <form id="login-form">
+        <label for="password">Mot de passe</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Se connecter</button>
+      </form>
+    </section>
+    <div id="workspace" hidden>
+      <div class="page-heading">
+        <div><p class="eyebrow">Mon carnet</p><h1>Anniversaires</h1><p class="subtitle">Les dates qui comptent, toujours à portée de main.</p></div>
+        <button id="add" class="primary"><svg><use href="#i-plus"/></svg>Ajouter</button>
+      </div>
+      <section class="hero" aria-labelledby="next-label">
+        <div class="hero-copy">
+          <p id="next-label" class="hero-label">Prochain anniversaire</p>
+          <h2 id="next-name">Aucune date enregistrée</h2>
+          <p id="next-detail">Ajoute une personne pour commencer ton carnet.</p>
+        </div>
+        <svg class="hero-art" viewBox="0 0 180 140" aria-hidden="true">
+          <circle cx="92" cy="70" r="58" fill="#ffffff" opacity=".06"/>
+          <circle cx="92" cy="70" r="45" fill="none" stroke="#ffffff" opacity=".12"/>
+          <g transform="rotate(-8 92 70)">
+            <rect x="48" y="38" width="88" height="75" rx="13" fill="#f3d9a3"/>
+            <path d="M48 51a13 13 0 0 1 13-13h62a13 13 0 0 1 13 13v10H48z" fill="#e69b72"/>
+            <path d="M68 33v14m48-14v14" stroke="#fdf1d5" stroke-width="7" stroke-linecap="round"/>
+            <path d="m92 72 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#34766a"/>
+          </g>
+          <g fill="#f1b58c"><circle cx="34" cy="44" r="3"/><circle cx="146" cy="91" r="3"/><path d="m145 32 3-8 3 8 8 3-8 3-3 8-3-8-8-3z"/></g>
+        </svg>
+      </section>
+      <section class="stats" aria-label="Résumé du carnet">
+        <div class="stat"><span>Aujourd’hui</span><strong id="count-today">0</strong></div>
+        <div class="stat"><span>30 prochains jours</span><strong id="count-soon">0</strong></div>
+        <div class="stat"><span>Personnes</span><strong id="count-all">0</strong></div>
+      </section>
+      <section class="list-section" aria-labelledby="list-title">
+        <div class="list-heading"><div><p class="eyebrow">Carnet</p><h2 id="list-title">Les personnes</h2></div></div>
+        <div class="list-tools">
+          <div class="tabs" aria-label="Filtrer la liste">
+            <button id="filter-all" aria-pressed="true">Toutes</button>
+            <button id="filter-soon" aria-pressed="false">À venir</button>
+          </div>
+          <label class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Rechercher" aria-label="Rechercher une personne"></label>
+        </div>
+        <div id="list"></div>
+        <p id="empty" class="empty" hidden>Aucune personne à afficher.</p>
+      </section>
+    </div>
+    <p id="notice" role="status" aria-live="polite"></p>
+  </main>
+  <dialog id="person-dialog">
+    <form id="person-form">
+      <div class="dialog-heading"><p class="eyebrow">Carnet</p><h2 id="person-title">Ajouter une personne</h2></div>
+      <label for="name">Prénom ou nom</label>
+      <input id="name" maxlength="80" autocomplete="name" required>
+      <label for="date">Date de naissance</label>
+      <input id="date" type="date" min="1900-01-01" required>
+      <p id="form-error" class="error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close="person-dialog">Annuler</button><button class="primary" type="submit">Enregistrer</button></div>
+    </form>
+  </dialog>
+  <dialog id="settings-dialog">
+    <div class="dialog-heading"><p class="eyebrow">Application</p><h2>Paramètres</h2></div>
+    <p id="storage-info" class="muted"></p>
+    <div class="settings-buttons">
+      <button id="export" class="secondary"><svg><use href="#i-download"/></svg>Exporter la liste</button>
+      <button id="import" class="secondary"><svg><use href="#i-upload"/></svg>Importer une sauvegarde</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+    <div id="server-settings" hidden>
+      <details><summary>Changer le mot de passe</summary>
+        <form id="password-form">
+          <label for="current">Mot de passe actuel</label><input id="current" type="password" autocomplete="current-password" required>
+          <label for="new">Nouveau mot de passe</label><input id="new" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+          <button class="secondary" type="submit">Modifier</button>
+        </form>
+      </details>
+      <button id="logout" class="secondary">Se déconnecter</button>
+    </div>
+    <p id="settings-error" class="error" role="alert"></p>
+    <div class="dialog-actions"><button class="primary" data-close="settings-dialog">Fermer</button></div>
+  </dialog>
+  <dialog id="delete-dialog">
+    <div class="dialog-heading"><p class="eyebrow">Carnet</p><h2>Supprimer cette personne ?</h2></div>
+    <p id="delete-text"></p>
+    <div class="dialog-actions"><button class="secondary" data-close="delete-dialog">Annuler</button><button id="confirm-delete" class="danger">Supprimer</button></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.daily-birthdays { text-align: left; }
+.daily-birthdays-title {
+  font-size: var(--font-size-small, 20px);
+  text-transform: uppercase;
+  border-bottom: 1px solid #666;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+.daily-birthdays-row { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.daily-birthdays-icon { color: #e8bb78; font-size: .85em; }
+.daily-birthdays-age { color: #999; margin-left: auto; padding-left: 12px; }

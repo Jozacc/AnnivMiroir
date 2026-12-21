@@ -1,0 +1,15 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const { dataDir, dataFile } = require("./birthdays.cjs");
+process.umask(0o077);
+fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+const authFile = path.join(dataDir, "auth.json");
+if (fs.existsSync(authFile)) throw Error("Authentification déjà initialisée.");
+const password = crypto.randomBytes(24).toString("base64url");
+const salt = crypto.randomBytes(16).toString("hex");
+const hash = crypto.scryptSync(password, salt, 64).toString("hex");
+fs.writeFileSync(authFile, JSON.stringify({salt, hash}) + "\n", {mode:0o600, flag:"wx"});
+if (!fs.existsSync(dataFile)) fs.writeFileSync(dataFile, "[]\n", {mode:0o600, flag:"wx"});
+fs.writeFileSync(path.join(dataDir, "initial-password.txt"), password + "\n", {mode:0o600, flag:"wx"});
+console.log("Liste et accès initialisés.");
