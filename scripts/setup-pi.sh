@@ -28,7 +28,7 @@ umask 077
 tmp=$(mktemp -d /dev/shm/anniv-ca.XXXXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$app/public" "$data/tls" "$(dirname "$unit")"
-cp "$root/server/"{server,birthdays,init}.cjs "$app/"
+cp "$root/server/"{server,birthdays,init,mirror-settings}.cjs "$app/"
 cp -R "$root/web/." "$app/public/"
 cp -R "$root/magicmirror/MMM-DailyBirthdays" "$module"
 openssl req -x509 -newkey rsa:3072 -nodes -keyout "$tmp/ca.key" -out "$tmp/ca.crt" \

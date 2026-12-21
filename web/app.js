@@ -41,6 +41,8 @@
     return result;
   }
   function showLogin() {
+    window.mirrorReady = false;
+    window.dispatchEvent(new Event("mirror-locked"));
     people = []; editing = deleting = null;
     document.querySelectorAll("dialog[open]").forEach(d => d.close());
     $("workspace").hidden = true; $("login").hidden = false; $("settings").disabled = true;
@@ -49,6 +51,8 @@
     people = remote ? await api("people") : localRead();
     $("login").hidden = true; $("workspace").hidden = false; $("settings").disabled = false;
     render();
+    window.mirrorReady = true;
+    window.dispatchEvent(new Event("mirror-ready"));
   }
   function dateValue(s) {
     const d = core.parseDate(s);

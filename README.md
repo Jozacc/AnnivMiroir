@@ -9,6 +9,8 @@ Un carnet d’anniversaires en français, installable sur smartphone depuis le n
 - Calculer les âges selon la date à Paris. Les personnes nées le 29 février sont affichées le 28 février les années non bissextiles.
 - Exporter et importer un fichier JSON. L’import ajoute les personnes absentes et ignore les doublons exacts de nom et de date.
 - Installer l’application depuis Safari ou Chrome et consulter le carnet local hors ligne après une première visite.
+- Depuis l’application du Pi, parcourir les modules configurés, régler leur visibilité et leur position.
+- Afficher ou masquer chaque agenda, choisir sa couleur et ajouter ou retirer des flux RSS.
 
 ## Deux modes de fonctionnement
 
@@ -65,6 +67,18 @@ Ajoute ce module à `~/MagicMirror/config/config.js` puis redémarre MagicMirror
 ```
 
 Le module lit `~/.local/share/mirror-birthdays/birthdays.json` toutes les 30 secondes. Les anniversaires déjà passés dans le mois apparaissent en grisé. Les personnes affichées pour aujourd’hui ou demain ne sont pas répétées dans la liste du mois. Le service utilisateur démarre à la connexion de l’utilisateur. Pour un démarrage sans ouverture de session, configure le maintien du gestionnaire systemd utilisateur sur le Pi.
+
+Pour relier les réglages de l’application à MagicMirror, exécute ensuite depuis le dossier du projet
+
+```sh
+node scripts/connect-mirror-settings.cjs
+systemctl --user restart magicmirror.service
+systemctl --user restart mirror-display.service
+```
+
+Le script sauvegarde la configuration avant d’ajouter la liaison. Les préférences sont conservées dans `~/.local/share/mirror-birthdays/mirror-settings.json`. Les changements depuis l’application redémarrent le miroir. Les réglages propres aux agendas et aux flux sont associés à leur configuration d’origine. Si celle-ci change manuellement, il peut être nécessaire de les saisir à nouveau.
+
+La liste des modules provient de la configuration de MagicMirror. Les modules système restent consultables. Sur GitHub Pages, seul le carnet local est disponible.
 
 ## Confidentialité
 

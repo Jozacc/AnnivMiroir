@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#183c37">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AnnivMiroir">
   <title>AnnivMiroir</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
   <script src="./runtime.js" defer></script>
   <script src="./core.js" defer></script>
   <script src="./app.js" defer></script>
+  <script src="./modules.js" defer></script>
 </head>
 <body>
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -41,12 +43,25 @@
   <main class="shell">
     <section id="login" class="panel login-panel" hidden>
       <h1>Connexion au miroir</h1>
-      <p>Connecte-toi pour retrouver la liste du Raspberry Pi.</p>
+      <p>Connecte-toi pour gérer les modules du miroir.</p>
       <form id="login-form">
         <label for="password">Mot de passe</label>
         <input id="password" type="password" autocomplete="current-password" required>
         <button class="primary" type="submit">Se connecter</button>
       </form>
+    </section>
+    <section id="module-home" hidden>
+      <div class="page-heading">
+        <div><p class="eyebrow">Mon miroir</p><h1>Modules</h1><p class="subtitle">Sélectionne un module pour accéder à ses réglages.</p></div>
+      </div>
+      <p id="module-offline" class="muted" hidden>Connecte-toi au miroir pour retrouver les autres modules.</p>
+      <div id="module-list" class="module-list"></div>
+    </section>
+    <section id="module-detail" hidden>
+      <button id="module-back" class="secondary module-back" type="button">← Tous les modules</button>
+      <div id="module-controls" hidden></div>
+      <div id="module-layout" hidden></div>
+      <p id="module-status" class="muted" role="status"></p>
     </section>
     <div id="workspace" hidden>
       <div class="page-heading">

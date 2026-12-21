@@ -1,7 +1,7 @@
 const scope = self.registration.scope;
 const prefix = "anniv-miroir-" + encodeURIComponent(scope) + "-";
-const cacheName = prefix + "v1";
-const files = ["./", "./style.css", "./runtime.js", "./core.js", "./app.js", "./manifest.webmanifest",
+const cacheName = prefix + "v2";
+const files = ["./", "./style.css", "./runtime.js", "./core.js", "./app.js", "./modules.js", "./manifest.webmanifest",
   "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"].map(p => new URL(p, scope).href);
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));

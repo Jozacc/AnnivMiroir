@@ -89,6 +89,25 @@ summary { cursor: pointer; font-weight: 700; }
 .error:empty, #notice:empty { display: none; }
 #notice { margin-top: 15px; color: var(--green); font-weight: 650; }
 #notice.error { color: #923927; }
+.module-list { display: grid; gap: 10px; }
+.module-card {
+  display: flex; align-items: center; justify-content: space-between; text-align: left;
+  padding: 16px 19px; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--paper); color: var(--ink);
+}
+.module-card:hover { border-color: #8eaa99; }
+.module-card strong, .module-card small { display: block; }
+.module-card small { color: var(--muted); margin-top: 4px; }
+.module-arrow { font-size: 1.7rem; color: var(--green); }
+.module-back { margin-bottom: 22px; }
+.module-form { display: grid; gap: 12px; margin-top: 14px; }
+.module-form label { display: grid; gap: 7px; }
+.module-form .check-label, .module-form .color-label { display: flex; align-items: center; gap: 12px; }
+.module-form input[type="checkbox"] { width: 22px; min-height: 22px; accent-color: var(--green); }
+.module-form input[type="color"] { width: 55px; min-height: 38px; padding: 3px; }
+.module-form select { min-height: 44px; border: 1px solid #b9c9bd; border-radius: 10px; padding: 8px; background: white; color: var(--ink); font: inherit; }
+#module-layout .module-form { margin-top: 10px; }
+#module-status { margin-top: 14px; }
 @media (max-width: 600px) {
   .header-inner { padding: 11px 16px; }
   .shell { padding: 24px 16px max(32px, env(safe-area-inset-bottom)); }

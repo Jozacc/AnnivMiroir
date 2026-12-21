@@ -3,6 +3,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const net = require("node:net");
+const { execFile } = require("node:child_process");
+const { promisify } = require("node:util");
+const mirrorSettings = require("./mirror-settings.cjs");
+const run = promisify(execFile);
+let applyingSettings = false;
 const {dataDir, readPeople, writePeople, validatePerson} = require("./birthdays.cjs");
 const port = Number(process.env.BIRTHDAY_PORT || 8443);
 const authFile = path.join(dataDir, "auth.json");
@@ -20,6 +25,7 @@ const publicDir = process.env.BIRTHDAY_WEB_DIR || (fs.existsSync(path.join(__dir
 const assets = new Map([
   ["/", ["index.html","text/html; charset=utf-8"]],
   ["/app.js", ["app.js","text/javascript; charset=utf-8"]],
+  ["/modules.js", ["modules.js","text/javascript; charset=utf-8"]],
   ["/core.js", ["core.js","text/javascript; charset=utf-8"]],
   ["/style.css", ["style.css","text/css; charset=utf-8"]],
   ["/manifest.webmanifest", ["manifest.webmanifest","application/manifest+json"]],
@@ -114,6 +120,29 @@ const server = https.createServer({
       sessions.delete(current);
       res.setHeader("Set-Cookie","mirror_session=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0");
       return reply(res,200,{ok:true});
+    }
+    if (url.pathname==="/api/modules" && method==="GET")
+      return reply(res,200,mirrorSettings.describe(mirrorSettings.loadModules()));
+    if (url.pathname==="/api/modules" && method==="POST") {
+      if (applyingSettings) return reply(res,409,{error:"Une mise à jour est déjà en cours."});
+      const action=await body(req);
+      if (applyingSettings) return reply(res,409,{error:"Une mise à jour est déjà en cours."});
+      applyingSettings=true;
+      try {
+        const modules=mirrorSettings.loadModules();
+        const previous=mirrorSettings.readSettings();
+        const next=mirrorSettings.update(modules,action);
+        mirrorSettings.writeSettings(next);
+        try {
+          await run("systemctl",["--user","restart","magicmirror.service"],{timeout:45000});
+          await run("systemctl",["--user","restart","mirror-display.service"],{timeout:45000});
+        } catch {
+          mirrorSettings.writeSettings(previous);
+          await run("systemctl",["--user","restart","magicmirror.service"],{timeout:45000}).catch(()=>{});
+          throw Error("Le miroir n’a pas pu être relancé. Les réglages précédents ont été restaurés.");
+        }
+        return reply(res,200,mirrorSettings.describe(modules,next));
+      } finally { applyingSettings=false; }
     }
     if (url.pathname==="/api/password" && method==="PUT") {
       const data=await body(req);

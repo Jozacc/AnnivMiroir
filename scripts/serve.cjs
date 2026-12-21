@@ -3,7 +3,7 @@ const dir=path.join(__dirname,"..","web");
 const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",
   ".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",
   ".webmanifest":"application/manifest+json"};
-const files=new Set(["index.html","style.css","runtime.js","core.js","app.js","sw.js","manifest.webmanifest",
+const files=new Set(["index.html","style.css","runtime.js","core.js","app.js","modules.js","sw.js","manifest.webmanifest",
   "icon.svg","icon-192.png","icon-512.png","apple-touch-icon.png"]);
 http.createServer((req,res)=>{
   let name;
