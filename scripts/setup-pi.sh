@@ -18,7 +18,7 @@ app="$HOME/mirror-birthdays"
 data="$HOME/.local/share/mirror-birthdays"
 module="$HOME/MagicMirror/modules/MMM-DailyBirthdays"
 unit="$HOME/.config/systemd/user/mirror-birthdays.service"
-if [ -e "$app" ] || [ -e "$data" ] || [ -e "$module" ] || [ -e "$unit" ]; then
+if [ -e "$app" ] || [ -e "$data" ] || [ -e "$module" ] || [ -e "$unit" ] || [ -e "$HOME/MagicMirror/modules/MMM-MicrosoftToDo" ]; then
   echo "Installation existante détectée. Aucune modification effectuée." >&2
   exit 1
 fi
@@ -28,9 +28,10 @@ umask 077
 tmp=$(mktemp -d /dev/shm/anniv-ca.XXXXXXXX)
 trap 'rm -rf -- "$tmp"' EXIT
 mkdir -p "$app/public" "$data/tls" "$(dirname "$unit")"
-cp "$root/server/"{server,birthdays,init,mirror-settings,ios-webclip}.cjs "$app/"
+cp "$root/server/"{server,birthdays,init,mirror-settings,ios-webclip,todo-auth,todo-prefs}.cjs "$app/"
 cp -R "$root/web/." "$app/public/"
 cp -R "$root/magicmirror/MMM-DailyBirthdays" "$module"
+cp -R "$root/magicmirror/MMM-MicrosoftToDo" "$HOME/MagicMirror/modules/"
 openssl req -x509 -newkey rsa:3072 -nodes -keyout "$tmp/ca.key" -out "$tmp/ca.crt" \
   -days 3650 -sha256 -subj "/CN=AnnivMiroir Local CA" \
   -addext "basicConstraints=critical,CA:TRUE,pathlen:0" \

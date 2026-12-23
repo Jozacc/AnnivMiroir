@@ -1,0 +1,4 @@
+.mmm-todo-list { text-align: left; }
+.mmm-todo-row { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; }
+.mmm-todo-row span { overflow-wrap: anywhere; }
+.mmm-todo-row small { color: #aaa; white-space: nowrap; }

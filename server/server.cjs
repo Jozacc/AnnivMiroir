@@ -7,6 +7,8 @@ const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const mirrorSettings = require("./mirror-settings.cjs");
 const { makeWebClip } = require("./ios-webclip.cjs");
+const todoAuth = require("./todo-auth.cjs");
+const todoPrefs = require("./todo-prefs.cjs");
 const run = promisify(execFile);
 let applyingSettings = false;
 const {dataDir, readPeople, writePeople, validatePerson} = require("./birthdays.cjs");
@@ -127,6 +129,28 @@ const server = https.createServer({
     }
     const current=session(req);
     if (!current) return reply(res,401,{error:"Connexion requise."});
+    if (url.pathname==="/api/todo/status" && method==="GET")
+      return reply(res,200,{connected:todoAuth.connected()});
+    if (url.pathname==="/api/todo/connect" && method==="POST") {
+      const data=await body(req);
+      return reply(res,200,await todoAuth.start(data.clientId,current));
+    }
+    if (url.pathname==="/api/todo/poll" && method==="POST")
+      return reply(res,200,await todoAuth.poll(current));
+    if (url.pathname==="/api/todo/lists" && method==="GET") {
+      const lists=await todoAuth.graphPages("https://graph.microsoft.com/v1.0/me/todo/lists");
+      return reply(res,200,lists.map(l=>({id:l.id,name:l.displayName})));
+    }
+    if (url.pathname==="/api/todo/prefs" && method==="GET") return reply(res,200,todoPrefs.read());
+    if (url.pathname==="/api/todo/prefs" && method==="PUT") {
+      const p=await body(req);
+      if (p.listId) {
+        const lists=await todoAuth.graphPages("https://graph.microsoft.com/v1.0/me/todo/lists");
+        if (!lists.some(l=>l.id===p.listId)) throw Error("Liste Microsoft introuvable.");
+      }
+      todoPrefs.write(p);
+      return reply(res,200,todoPrefs.read());
+    }
     if (url.pathname==="/api/logout" && method==="POST") {
       sessions.delete(current);
       res.setHeader("Set-Cookie","mirror_session=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0");

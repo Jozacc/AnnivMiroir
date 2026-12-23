@@ -4,6 +4,7 @@
   const remote = globalThis.ANNIV_RUNTIME?.mode === "server";
   const base = new URL("./", document.baseURI);
   const names = { calendar: "Agenda", newsfeed: "Actualités RSS", "MMM-DailyBirthdays": "AnnivMiroir",
+    "MMM-MicrosoftToDo": "Microsoft To Do",
     clock: "Horloge", weather: "Météo", alert: "Alertes", updatenotification: "Mises à jour" };
   const positions = { top_left: "En haut à gauche", top_center: "En haut au centre", top_right: "En haut à droite",
     top_bar: "Bandeau supérieur", bottom_bar: "Bandeau inférieur", bottom_left: "En bas à gauche",
@@ -26,6 +27,85 @@
     if (response.status === 401) { location.reload(); throw Error("Connexion requise."); }
     if (!response.ok) throw Error(data.error || "Erreur de connexion.");
     return data;
+  }
+  async function todoRequest(route, method = "GET", data = {}) {
+    const options = { method, credentials: "same-origin", headers: {} };
+    if (method !== "GET") {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(data);
+    }
+    const response = await fetch(new URL("api/todo/" + route, base), options);
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error || "Connexion Microsoft indisponible.");
+    return result;
+  }
+  async function renderTodo(box, m, reconnect = false) {
+    const area = element("div"); box.append(area);
+    const message = element("p", "", "muted"); message.setAttribute("role", "status");
+    const show = text => { message.textContent = text; };
+    async function settings() {
+      const [lists, prefs] = await Promise.all([todoRequest("lists"), todoRequest("prefs")]);
+      if (!area.isConnected) return;
+      area.replaceChildren();
+      const form = element("form", undefined, "module-form panel");
+      const label = element("label", "Liste à afficher"), select = document.createElement("select");
+      const fallback = element("option", "Liste par défaut"); fallback.value = ""; select.append(fallback);
+      for (const list of lists) { const opt = element("option", list.name); opt.value = list.id; select.append(opt); }
+      select.value = prefs.listId; label.append(select);
+      const countLabel = element("label", "Nombre de tâches"), count = document.createElement("input");
+      count.type = "number"; count.min = "1"; count.max = "30"; count.value = prefs.limit; count.required = true; countLabel.append(count);
+      const dueLabel = element("label", undefined, "check-label"), due = document.createElement("input");
+      due.type = "checkbox"; due.checked = prefs.showDueDate; dueLabel.append(due, document.createTextNode("Afficher les échéances"));
+      const submit = element("button", "Enregistrer", "secondary"); submit.type = "submit";
+      form.append(label, countLabel, dueLabel, submit, message);
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        try { await todoRequest("prefs", "PUT", { listId: select.value, limit: Number(count.value), showDueDate: due.checked }); show("Réglages enregistrés."); }
+        catch (err) { show(err.message); }
+      });
+      area.append(element("p", "Compte Microsoft connecté.", "subtitle"), form);
+    }
+    try {
+      const state = await todoRequest("status");
+      if (!area.isConnected) return;
+      if (state.connected && !reconnect) {
+        const again = element("button", "Reconnecter Microsoft", "secondary"); again.type = "button";
+        again.addEventListener("click", () => { area.remove(); renderTodo(box, m, true); });
+        try { await settings(); } catch (err) { show(err.message); area.append(message); }
+        area.append(again); return;
+      }
+      const form = element("form", undefined, "module-form panel");
+      const label = element("label", "Identifiant de l’application Microsoft"), input = document.createElement("input");
+      input.required = true; input.placeholder = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"; label.append(input);
+      const help = element("a", "Inscription dans Microsoft Entra");
+      help.href = "https://entra.microsoft.com/"; help.target = "_blank"; help.rel = "noopener";
+      const submit = element("button", "Connecter Microsoft", "primary"); submit.type = "submit";
+      form.append(element("p", "Une application Microsoft inscrite pour les comptes personnels est nécessaire.", "muted"), help, label, submit, message);
+      area.append(form);
+      form.addEventListener("submit", async e => {
+        e.preventDefault(); submit.disabled = true;
+        try {
+          const challenge = await todoRequest("connect", "POST", { clientId: input.value.trim() });
+          const link = element("a", "Ouvrir la page Microsoft"); link.href = challenge.url; link.target = "_blank"; link.rel = "noopener";
+          area.replaceChildren(element("p", "Saisis ce code sur la page Microsoft.", "subtitle"),
+            element("h2", challenge.code), link, message);
+          const poll = async () => {
+            if (!area.isConnected) return;
+            try {
+              const result = await todoRequest("poll", "POST");
+              if (result.state === "connected") {
+                await settings();
+                if (m.disabled && m.position) await save({ type: "layout", moduleId: m.id, enabled: true, position: m.position });
+                else show("Connexion terminée.");
+                return;
+              }
+              setTimeout(poll, Math.max(6, challenge.interval) * 1000);
+            } catch (err) { show(err.message); }
+          };
+          setTimeout(poll, Math.max(6, challenge.interval) * 1000);
+        } catch (err) { show(err.message); submit.disabled = false; }
+      });
+    } catch (err) { show(err.message); area.append(message); }
   }
   function title(m) { return names[m.module] || m.module; }
   function renderHome() {
@@ -65,7 +145,9 @@
   function renderControls(m) {
     const box = $("module-controls"); box.replaceChildren(); box.hidden = false;
     box.append(element("p", "Module", "eyebrow"), element("h1", title(m)));
-    if (m.calendars) {
+    if (m.module === "MMM-MicrosoftToDo") {
+      renderTodo(box, m);
+    } else if (m.calendars) {
       box.append(element("p", "Choisis les agendas affichés et leur couleur.", "subtitle"));
       for (const c of m.calendars) {
         const form = element("form", undefined, "module-form panel");
