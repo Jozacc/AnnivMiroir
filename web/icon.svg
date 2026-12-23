@@ -1,9 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="36" fill="#172b2a"/>
-  <rect x="34" y="106" width="124" height="46" rx="10" fill="#e8bb78"/>
-  <path d="M34 115q10 12 20 0t21 0t21 0t21 0t21 0t20 0v-8H34z" fill="#fff2d6"/>
-  <rect x="48" y="74" width="96" height="34" rx="8" fill="#e8bb78"/>
-  <path d="M48 82q8 11 16 0t16 0t16 0t16 0t16 0t16 0v-8H48z" fill="#fff2d6"/>
-  <g fill="#82c9a7"><rect x="64" y="49" width="8" height="25" rx="3"/><rect x="92" y="43" width="8" height="31" rx="3"/><rect x="120" y="49" width="8" height="25" rx="3"/></g>
-  <g fill="#f3a75c"><path d="M68 33q-9 12 0 15q9-3 0-15z"/><path d="M96 26q-9 12 0 15q9-3 0-15z"/><path d="M124 33q-9 12 0 15q9-3 0-15z"/></g>
+  <defs>
+    <radialGradient id="bg" cx="33%" cy="23%" r="110%"><stop stop-color="#1b413b"/><stop offset="1" stop-color="#112b28"/></radialGradient>
+    <linearGradient id="frame" x2="1" y2="1"><stop stop-color="#fadc99"/><stop offset="1" stop-color="#cba061"/></linearGradient>
+    <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#58a791"/><stop offset="1" stop-color="#246e5a"/></linearGradient>
+    <clipPath id="inside"><rect x="52" y="28" width="88" height="132" rx="40"/></clipPath>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h192v192H0z"/>
+  <rect x="46" y="22" width="100" height="144" rx="46" fill="url(#frame)"/>
+  <rect x="52" y="28" width="88" height="132" rx="40" fill="url(#glass)"/>
+  <g clip-path="url(#inside)" fill="#b5e3c9" opacity=".3">
+    <path d="M-20 135 135 -20h15L-5 135zM-5 146 150 -9h4L-1 146z"/>
+  </g>
+  <g fill="#ffe4a6">
+    <path d="M145 25q3 15 13 18-10 3-13 18-3-15-13-18 10-3 13-18z"/>
+    <path d="M76 104q2 9 8 11-6 2-8 11-2-9-8-11 6-2 8-11z"/>
+  </g>
 </svg>

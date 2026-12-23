@@ -163,7 +163,7 @@
         people: current.map(({ name, date }) => ({ name, date })) }, null, 2);
       const file = new File([text], "anniv-miroir.json", { type: "application/json" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: "Sauvegarde AnnivMiroir" }); return;
+        await navigator.share({ files: [file], title: "Sauvegarde Miroir Manager" }); return;
       }
       const url = URL.createObjectURL(file), a = document.createElement("a");
       a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);

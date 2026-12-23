@@ -1,4 +1,4 @@
-# AnnivMiroir
+# Miroir Manager
 
 Un carnet d’anniversaires en français, installable sur smartphone depuis le navigateur. Un module MagicMirror² affiche les anniversaires d’aujourd’hui, de demain et du mois, avec les âges correspondants.
 

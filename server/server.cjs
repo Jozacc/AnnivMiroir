@@ -33,7 +33,10 @@ const assets = new Map([
   ["/icon.svg", ["icon.svg","image/svg+xml"]],
   ["/icon-192.png", ["icon-192.png","image/png"]],
   ["/icon-512.png", ["icon-512.png","image/png"]],
-  ["/apple-touch-icon.png", ["apple-touch-icon.png","image/png"]]
+  ["/apple-touch-icon.png", ["apple-touch-icon.png","image/png"]],
+  ["/apple-touch-icon-manager-v3.png", ["apple-touch-icon-manager-v3.png","image/png"]],
+  ["/manager-192.png", ["manager-192.png","image/png"]],
+  ["/manager-512.png", ["manager-512.png","image/png"]]
 ]);
 function hashToken(s) { return crypto.createHash("sha256").update(s).digest("hex"); }
 function session(req) {
