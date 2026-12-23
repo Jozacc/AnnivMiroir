@@ -6,6 +6,7 @@ const net = require("node:net");
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const mirrorSettings = require("./mirror-settings.cjs");
+const { makeWebClip } = require("./ios-webclip.cjs");
 const run = promisify(execFile);
 let applyingSettings = false;
 const {dataDir, readPeople, writePeople, validatePerson} = require("./birthdays.cjs");
@@ -98,6 +99,13 @@ const server = https.createServer({
       return reply(res,403,{error:"Origine invalide."});
   }
   try {
+    if ((method==="GET" || method==="HEAD") && url.pathname==="/Miroir-Manager-iPhone.mobileconfig") {
+      const icon=fs.readFileSync(path.join(publicDir,"apple-touch-icon-manager-v3.png"));
+      const profile=makeWebClip("https://" + req.headers.host,icon);
+      res.writeHead(200,{"Content-Type":"application/x-apple-aspen-config",
+        "Content-Disposition":'inline; filename="Miroir-Manager-iPhone.mobileconfig"',"Cache-Control":"no-store"});
+      return res.end(method==="HEAD" ? undefined : profile);
+    }
     if ((method==="GET" || method==="HEAD") && url.pathname==="/runtime.js") {
       res.writeHead(200,{"Content-Type":"text/javascript; charset=utf-8","Cache-Control":"no-store"});
       return res.end(method==="HEAD" ? undefined : 'globalThis.ANNIV_RUNTIME = { mode: "server" };');

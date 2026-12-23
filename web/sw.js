@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const prefix = "anniv-miroir-" + encodeURIComponent(scope) + "-";
-const cacheName = prefix + "v3";
+const cacheName = prefix + "v4";
 const files = ["./", "./style.css", "./runtime.js", "./core.js", "./app.js", "./modules.js", "./manifest.webmanifest",
   "./icon.svg", "./manager-192.png", "./manager-512.png", "./apple-touch-icon-manager-v3.png"].map(p => new URL(p, scope).href);
 self.addEventListener("install", event => {
